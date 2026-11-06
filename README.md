@@ -101,6 +101,8 @@ Update the copy stored in Bitwarden afterwards.
 | `shell` | Runs a shell command; add a `check` field to enable idempotency |
 | `generate` | Renders a template for each item in a `secrets.json` array |
 
+Optional fields per host: `proxy_command`, `proxy_jump` (e.g. `"proxy_jump": "my-server"` to reach a host through another alias), `preferred_authentications`, `pubkey_authentication`.
+
 ### Adding a private SSH host
 
 Add an entry to `ssh_hosts` in `secrets.json` and re-run `./install.sh`:
