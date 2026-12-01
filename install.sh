@@ -161,9 +161,11 @@ action_shell() {
 
 # Generates a file by repeating a template for each item in a secrets.json array.
 # Each {{key}} in the template is replaced with the matching field from the item.
-# {{key|prefix}} is conditional: if the item has a non-empty value for `key`,
-# it's replaced with "prefix"+value; otherwise the whole placeholder is dropped
-# (leaving an empty line), which lets a template declare optional directives.
+# Conditional placeholders let a template declare optional directives. If the
+# item has a non-empty value for `key`:
+#   {{key|prefix}} and {{key|prefix|suffix}} become prefix+value+suffix
+#   {{key?text}}                             becomes text (without the value)
+# otherwise the whole placeholder is dropped (leaving an empty line).
 action_generate() {
   local from_key item_template dst dst_dir count output block pair key value item sed_value
 
@@ -198,12 +200,14 @@ action_generate() {
         sed_value="${value//\\/\\\\}"
         sed_value="${sed_value//&/\\&}"
         sed_value="${sed_value//\//\\/}"
-        block="$(printf '%s' "$block" | sed -E "s/\{\{${key}\|([^}]*)\}\}/\1${sed_value}/g")"
+        block="$(printf '%s' "$block" | sed -E \
+          -e "s/\{\{${key}\|([^|}]*)\|?([^}]*)\}\}/\1${sed_value}\2/g" \
+          -e "s/\{\{${key}\?([^}]*)\}\}/\1/g")"
       fi
     done < <(echo "$item" | jq -r 'to_entries[] | "\(.key)=\(.value)"')
-    # any {{key}} or {{key|prefix}} left over belongs to an optional field
+    # any {{key}}, {{key|...}} or {{key?...}} left over belongs to an optional field
     # absent (or empty) in this item — drop it, leaving an empty line
-    block="$(echo "$block" | sed -E 's/\{\{[a-zA-Z0-9_]+\|[^}]*\}\}//g; s/\{\{[a-zA-Z0-9_]+\}\}//g')"
+    block="$(echo "$block" | sed -E 's/\{\{[a-zA-Z0-9_]+[|?][^}]*\}\}//g; s/\{\{[a-zA-Z0-9_]+\}\}//g')"
     output="${output}${block}"$'\n'
   done
 

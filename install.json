@@ -86,10 +86,15 @@
         { "type": "mkdir", "path": "~/.ssh", "mode": "700" },
         { "type": "link",  "src": "Mac/ssh/config", "dst": "~/.ssh/config" },
         {
+          "type": "shell",
+          "cmd":   "'{ROOT}/Mac/ssh/sync-keys.sh'",
+          "check": "'{ROOT}/Mac/ssh/sync-keys.sh' --check"
+        },
+        {
           "type": "generate",
           "dst": "~/.ssh/config.private",
           "from": "ssh_hosts",
-          "template": "Host {{alias}}\n    HostName {{hostname}}\n{{proxy_command|    ProxyCommand }}\n{{proxy_jump|    ProxyJump }}\n    User {{user}}\n    IdentityAgent SSH_AUTH_SOCK\n{{preferred_authentications|    PreferredAuthentications }}\n{{pubkey_authentication|    PubkeyAuthentication }}\n"
+          "template": "Host {{alias}}\n    HostName {{hostname}}\n{{proxy_command|    ProxyCommand }}\n{{proxy_jump|    ProxyJump }}\n    User {{user}}\n    IdentityAgent SSH_AUTH_SOCK\n{{preferred_authentications|    PreferredAuthentications }}\n{{pubkey_authentication|    PubkeyAuthentication }}\n{{identity|    IdentityFile \"~/.ssh/bitwarden/|.pub\"}}\n{{identity?    IdentitiesOnly yes}}\n"
         }
       ]
     },

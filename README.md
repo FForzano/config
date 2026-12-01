@@ -54,7 +54,8 @@ cp secrets.example.json secrets.json
     {
       "alias": "my-server",
       "hostname": "192.168.1.100",
-      "user": "myuser"
+      "user": "myuser",
+      "identity": "my-server-key-item-name"
     }
   ]
 }
@@ -63,6 +64,14 @@ cp secrets.example.json secrets.json
 Each entry in `env_vars` is exported in `~/.zshrc.local`, which is sourced early in the shell startup. Variables with a default in `zshrc` (e.g. `PHP_VERSION`) can be omitted from `secrets.json` to use the default.
 
 Each entry in `ssh_hosts` generates a `Host` block in `~/.ssh/config.private`, which is included by the main SSH config.
+
+### SSH keys
+
+With many keys in the Bitwarden SSH agent, `ssh` offers them one by one and the server may disconnect with `Too many authentication failures`. Set `identity` on a host to the name of the Bitwarden SSH key item to offer only that key.
+
+The `ssh` component runs `Mac/ssh/sync-keys.sh`, which exports the public keys from the agent to `~/.ssh/bitwarden/` (private keys stay in Bitwarden). The host block then gets `IdentityFile` and `IdentitiesOnly yes`. Do not put files in that directory by hand: the script removes any `.pub` file that is not in the agent.
+
+With Bitwarden unlocked, re-run `./install.sh -f ssh` after adding, renaming or rotating a key, or after editing `ssh_hosts`. Hosts without `identity` behave as before. The setting applies only when connecting through the alias.
 
 ### Adding a machine-specific env var
 
